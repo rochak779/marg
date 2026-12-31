@@ -12,6 +12,7 @@ import type {
   LearningState,
   PracticeProgress,
 } from './types';
+import { limitedList, limitedRecord } from './validation';
 
 export type ActionResult =
   | { ok: true; state: LearningState }
@@ -204,7 +205,7 @@ export async function saveAssessment(input: unknown): Promise<ActionResult> {
 
 const submitQuizSchema = z.object({
   unitId: z.string().min(1),
-  answers: z.array(z.number().int().min(0)).min(1),
+  answers: limitedList(z.number().int().min(0)).min(1),
 });
 
 export async function submitQuiz(input: unknown): Promise<ActionResult> {
@@ -263,8 +264,8 @@ const buildInputSchema = z.object({
   unitId: z.string().min(1),
   progress: z.object({
     tool: z.enum(['chatgpt', 'claude']),
-    checkedSteps: z.array(z.number().int().min(0)),
-    checkedCriteria: z.array(z.number().int().min(0)),
+    checkedSteps: limitedList(z.number().int().min(0)),
+    checkedCriteria: limitedList(z.number().int().min(0)),
     ranWorkflow: z.boolean(),
   }),
   complete: z.boolean(),
@@ -341,8 +342,8 @@ export async function saveBuild(input: unknown): Promise<ActionResult> {
 const practiceInputSchema = z.object({
   unitId: z.string().min(1),
   progress: z.object({
-    checkedRules: z.array(z.number().int().min(0)),
-    reflections: z.record(z.string(), z.string().max(400)),
+    checkedRules: limitedList(z.number().int().min(0)),
+    reflections: limitedRecord(z.string().max(400)),
     revealedHints: z.number().int().min(0),
   }),
   complete: z.boolean(),
